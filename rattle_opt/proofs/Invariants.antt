@@ -1,0 +1,19 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ◌-◌, ◌≤◌
+from Rattle.stiffness.crate.given use difference_twice-given, difference_once-given
+from Rattle.stiffness.specs use dot
+from RattleIeee.Float use canonicalize
+from std.Path use ◌≡◌
+
+abbrev pub difference_twice {𝓁} : difference_twice-given {𝓁, _}
+difference_twice = record {
+  loop-i = λ now. (now.i ≤ now.n) × (canonicalize now.sum ≡ dot now.x.now now.y.now now.i);
+  loop-i-measure = λ now. now.n - now.i;
+}
+
+abbrev pub difference_once {𝓁} : difference_once-given {𝓁, _}
+difference_once = record {
+  loop-i = λ now. (now.i ≤ now.n) × (canonicalize now.sum ≡ dot now.x.now now.y.now now.i);
+  loop-i-measure = λ now. now.n - now.i;
+}

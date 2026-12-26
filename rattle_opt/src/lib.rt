@@ -1,0 +1,42 @@
+#![targets("x86_64-linux")]
+#![total]
+
+use dsp_core::{fir_mac64, sub64};
+ghost { from RattleIeee.Float use canonicalize };
+
+/// Each dot operand computes the same vector difference.
+pub fn difference_twice(x: &[f64], y: &[f64], n: usize) -> f64
+    requires { (n ≤ length x.now) × (n ≤ length y.now) }
+    ensures { canonicalize result ≡ specs.dot x.now y.now n }
+{
+    let mut sum = 0.0;
+    let mut i: usize = 0;
+    while i < n {
+        sum = fir_mac64(sum, sub64(x[i], y[i]), sub64(x[i], y[i]));
+        i += 1;
+    }
+    sum
+}
+
+/// Share each difference between the two operands.
+pub fn difference_once(x: &[f64], y: &[f64], n: usize) -> f64
+    requires { (n ≤ length x.now) × (n ≤ length y.now) }
+    ensures { canonicalize result ≡ specs.dot x.now y.now n }
+{
+    let mut sum = 0.0;
+    let mut i: usize = 0;
+    while i < n {
+        let v = sub64(x[i], y[i]);
+        sum = fir_mac64(sum, v, v);
+        i += 1;
+    }
+    sum
+}
+
+#[test]
+fn stiffness() {
+    let a = [4.0, -2.0, 1.0];
+    let b = [1.0, 2.0, 1.0];
+    assert!(difference_twice(&a, &b, 3) == 25.0);
+    assert!(difference_once(&a, &b, 3) == 25.0);
+}

@@ -1,0 +1,20 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use suc, ℕ, ◌+◌
+from Rattle.core.specs.Lemmas.Auto use auto, with_elements
+from Rattle.stiffness.specs use dot
+from Rattle.dsp_core.specs.Dot use fir_mac64
+from Rattle.dsp_core.specs.Lanes use lane_f64
+from Rattle.dsp_core.specs.Lemmas.Canon use canon
+from RattleIeee.Arithmetic use sub
+from RattleIeee.Float use Float, binary64
+from native.List use elements, get_elem?-eq-get_or, lengths
+from std.List use List
+from std.Path use ap, ◌≡◌
+
+pub step : (x y : List Float) (k : ℕ) →
+    dot x y (k + 1) ≡ fir_mac64 (dot x y k) (sub binary64 (lane_f64 x k) (lane_f64 y k)) (sub binary64 (lane_f64 x k) (lane_f64 y k))
+step x y k = let h : k + 1 ≡ suc k = omega in ap (dot x y) h
+
+pub ruleset default_tactic =
+    ( with_elements, auto, canon, elements, lengths, get_elem?-eq-get_or, step )

@@ -1,0 +1,10 @@
+from Prim.Native.Nat use suc, zero, ℕ
+from Rattle.dsp_core.specs.Dot use fir_mac64
+from Rattle.dsp_core.specs.Lanes use lane_f64, zero64
+from RattleIeee.Arithmetic use sub
+from RattleIeee.Float use Float, binary64
+from std.List use List
+
+abbrev pub dot : List Float → List Float → ℕ → Float
+dot _ _ zero = zero64
+dot x y (suc k) = fir_mac64 (dot x y k) (sub binary64 (lane_f64 x k) (lane_f64 y k)) (sub binary64 (lane_f64 x k) (lane_f64 y k))
